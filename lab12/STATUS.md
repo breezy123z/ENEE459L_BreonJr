@@ -1,5 +1,7 @@
 # Lab 12 status
 
-The six required functions and tests are implemented. The Jetson detects the microphone and camera. The live 15-second five-impact recording is pending user readiness; example files supplied by the instructor are separate from a real capture.
+The six required functions are implemented; seven test groups pass on the Jetson. A 15-second live capture was taken with user readiness and the audio file is valid. The audio remains outside the public repository for review.
 
-Run unit tests with `python3 -m unittest -v test_lab12.py`. Clock and skew entry points are `python3 0_clock.py ...` and `python3 1_skew.py ...` as described in README.md. See IMPLEMENTATION_NOTES.md for the steps, function table, and timestamp limitations.
+The automatic detectors produced 15 audio peaks and 11 visual motion events; their five selected pairs are not verified as the five physical knocks. The calibration report is provisional and cannot substantiate a real sensor offset or final window choice. See IMPLEMENTATION_NOTES.md and evidence/ for the results and their limits.
+
+The instructor-provided sample recording has an incomplete WAV header; the clock tool now rejects that file rather than producing a misleading duration. Run `python3 -m unittest -v test_lab12.py`; consult IMPLEMENTATION_NOTES.md for the commands, assumptions, and steps taken.

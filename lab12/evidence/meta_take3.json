@@ -1,0 +1,8 @@
+{
+  "audio_file": "live_capture/recording_take3.wav",
+  "alsa_device": "plughw:0,0",
+  "nominal_hz": 16000,
+  "audio_start_monotonic_s": 913.300161,
+  "audio_end_monotonic_s": 928.362964,
+  "elapsed_wall_s": 15.062803
+}

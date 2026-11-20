@@ -1,0 +1,12 @@
+test_clock (test_lab12.Lab12Tests) ... ok
+test_coverage_monotonic_and_knees (test_lab12.Lab12Tests) ... ok
+test_coverage_regions (test_lab12.Lab12Tests) ... ok
+test_floor (test_lab12.Lab12Tests) ... ok
+test_floor_invalid (test_lab12.Lab12Tests) ... ok
+test_stamps (test_lab12.Lab12Tests) ... ok
+test_window (test_lab12.Lab12Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.003s
+
+OK
