@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import signal
+import wave
 import subprocess
 import time
 from pathlib import Path
@@ -49,13 +52,18 @@ def capture_av(
     for _ in range(15):
         cap.read()
 
-    # Start ALSA WAV recording and record the exact monotonic start time
+    # Allow time for the operator to prepare after the camera warms up.
+    print("Starting audio and video in 5 seconds...", flush=True)
+    time.sleep(5)
+
+    # The timestamp is before process launch; first-sample timing is approximate.
     rec_cmd = [
         "arecord",
         "-D", alsa_device,
         "-f", "S16_LE",
         "-r", str(sample_rate),
         "-c", "1",
+        "-d", str(math.ceil(duration_s) + 2),
         str(audio_out),
     ]
     t_audio_start = time.monotonic()
@@ -103,11 +111,30 @@ def capture_av(
     except KeyboardInterrupt:
         pass
     finally:
-        # Stop audio recording cleanly so the WAV header finalizes
-        audio_proc.terminate()
-        audio_proc.wait(timeout=3)
-        t_audio_end = time.monotonic()
-        cap.release()
+        # SIGINT tells arecord to finalize the WAV header; SIGTERM may not.
+        if audio_proc.poll() is None:
+            audio_proc.send_signal(signal.SIGINT)
+        try:
+            audio_proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            audio_proc.kill()
+            audio_proc.wait()
+            raise RuntimeError("Audio recorder did not stop cleanly; WAV may be incomplete.")
+        finally:
+            t_audio_end = time.monotonic()
+            cap.release()
+
+    if audio_proc.returncode not in (0, 130):
+        raise RuntimeError(f"Audio recorder failed with exit code {audio_proc.returncode}.")
+    try:
+        with wave.open(str(audio_out), "rb") as audio_file:
+            frames = audio_file.getnframes()
+            frame_bytes = audio_file.getnchannels() * audio_file.getsampwidth()
+            payload = audio_file.readframes(frames)
+            if frames <= 0 or len(payload) != frames * frame_bytes:
+                raise RuntimeError("Captured WAV is empty or its header reports unavailable samples.")
+    except (OSError, wave.Error) as exc:
+        raise RuntimeError("Could not read a valid captured WAV.") from exc
 
     vision_out.write_text(json.dumps(vision_events, indent=2), encoding="utf-8")
     meta_out.write_text(
