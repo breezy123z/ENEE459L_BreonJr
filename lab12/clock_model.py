@@ -150,17 +150,43 @@ def rms_skew_ms(hop_ms: float, frame_ms_: float) -> float:
 
 
 def quantisation_floor(hop_ms: float, frame_ms_: float) -> dict[str, Any]:
-    pass
+    """Report worst-case and RMS grid skew and the largest contribution."""
+    a = _positive(hop_ms, "hop_ms")
+    b = _positive(frame_ms_, "frame_ms")
+    worst = worst_case_skew_ms(a, b)
+    rms = rms_skew_ms(a, b)
+    va, vb = a * a, b * b
+    return {"worst_case_ms": worst, "rms_ms": rms, "ratio": worst / rms,
+            "dominant": "hop" if a >= b else "frame",
+            "dominant_share": max(va, vb) / (va + vb)}
 
 
 def stamp_triple(capture_s: float, available_s: float,
                  decided_s: float) -> dict[str, float]:
-    pass
+    """Validate ordered timestamps and separate queue and processing time."""
+    c = _nonneg(capture_s, "capture_s")
+    a = _nonneg(available_s, "available_s")
+    d = _nonneg(decided_s, "decided_s")
+    if a < c or d < a:
+        raise ClockError("timestamps must satisfy capture <= available <= decided.")
+    return {"capture_s": c, "available_s": a, "decided_s": d,
+            "to_available_ms": (a - c) * MS_PER_S,
+            "to_decided_ms": (d - a) * MS_PER_S,
+            "total_ms": (d - c) * MS_PER_S}
 
 
 def clock_agreement_ms(readings_a: Sequence[float],
                        readings_b: Sequence[float]) -> float:
-    pass
+    """Return the largest difference between paired clock readings."""
+    a, b = list(readings_a), list(readings_b)
+    if not a or not b or len(a) != len(b):
+        raise ClockError("clock readings must be nonempty and have equal lengths.")
+    worst = 0.0
+    for i, (x, y) in enumerate(zip(a, b)):
+        left = _finite(x, f"readings_a[{i}]")
+        right = _finite(y, f"readings_b[{i}]")
+        worst = max(worst, abs(left - right))
+    return worst * MS_PER_S
 
 
 def queue_ms(capture_s: float, available_s: float) -> float:

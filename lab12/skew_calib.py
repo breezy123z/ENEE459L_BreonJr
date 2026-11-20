@@ -310,15 +310,36 @@ def residual_against_floor(residual_ms_: float, residual_rms_ms: float,
 
 
 def window_covers_residual(window_s: float, residual_ms_: float) -> dict[str, Any]:
-    pass
+    """Compare a half-window against the largest measured residual."""
+    window_ms = _positive(window_s, "window_s") * MS_PER_S
+    residual = _nonneg(residual_ms_, "residual_ms")
+    if residual == 0:
+        raise SkewError("a zero residual cannot be used to calculate a margin.")
+    margin = window_ms / residual
+    return {"window_ms": window_ms, "residual_ms": residual, "margin": margin,
+            "covers": window_ms > residual, "comfortable": margin >= COMFORTABLE_MARGIN}
 
 
 def coverage(half_width_ms: float, hop_ms: float, frame_ms: float) -> float:
-   pass
+    """Integrate the symmetric distribution of independent uniform grid errors."""
+    width = _nonneg(half_width_ms, "half_width_ms")
+    a, b = sorted((_positive(hop_ms, "hop_ms"), _positive(frame_ms, "frame_ms")))
+    knee_lo = (b - a) / 2.0
+    knee_hi = (b + a) / 2.0
+    if width <= knee_lo:
+        return 2.0 * width / b
+    if width >= knee_hi:
+        return 1.0
+    remaining = knee_hi - width
+    return 1.0 - remaining * remaining / (a * b)
 
 
 def coverage_knee(hop_ms: float, frame_ms: float) -> dict[str, float]:
-    pass
+    """Report the end of the plateau and the point of full coverage."""
+    a, b = sorted((_positive(hop_ms, "hop_ms"), _positive(frame_ms, "frame_ms")))
+    lower = (b - a) / 2.0
+    return {"plateau_ends_ms": lower, "full_ms": (b + a) / 2.0,
+            "coverage_at_plateau": 2.0 * lower / b}
 
 
 def uncompensated_half_window_ms(skew_ms: float, residual_ms_: float) -> float:
