@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from typing import Any
 import wave
@@ -171,7 +172,10 @@ def inspect_wav(audio_path: Path) -> dict[str, Any]:
         sample_width_bytes = wf.getsampwidth()
         nominal_hz = float(wf.getframerate())
         sample_frames = wf.getnframes()
+        payload_bytes = len(wf.readframes(sample_frames))
 
+    if payload_bytes != sample_frames * channels * sample_width_bytes:
+        raise cm.ClockError(f"{audio_path} has an incomplete WAV payload or an incorrect header length.")
     if sample_frames <= 0:
         raise cm.ClockError(f"{audio_path} contains 0 audio frames.")
 
@@ -255,20 +259,22 @@ def run_clock_analysis(
         capture_s=sample_event["t_vision_capture"],
         available_s=sample_event["t_vision_available"],
     )
-    clk_agree_ms = cm.clock_agreement_ms([0.0, actual_elapsed_s], [0.0, actual_elapsed_s])
+    # The starter used identical synthetic arrays; no cross-process comparison was measured.
+    clk_agree_ms = None
 
     return {
         "wav_metadata": wav_info,
         "clock_drift": {
-            "elapsed_wall_s": actual_elapsed_s,
-            "actual_hz": actual_hz,
-            "ppm": ppm,
-            "seconds_per_hour": sec_per_hr,
+            "elapsed_wall_s": elapsed_s,
+            "actual_hz": actual_hz if elapsed_s is not None else None,
+            "ppm": ppm if elapsed_s is not None else None,
+            "seconds_per_hour": sec_per_hr if elapsed_s is not None else None,
             "session_minutes": session_minutes,
-            "session_drift_s": session_drift_s,
-            "session_surplus_samples": session_surplus,
+            "session_drift_s": session_drift_s if elapsed_s is not None else None,
+            "session_surplus_samples": session_surplus if elapsed_s is not None else None,
             "budget_s": budget_s,
-            "minutes_to_exhaust_budget": shelf_life_min,
+            "minutes_to_exhaust_budget": shelf_life_min if elapsed_s is not None and math.isfinite(shelf_life_min) else None,
+            "note": "Elapsed time must bound the actual first and last captured samples; process launch/wait time is not precise enough for a clock-drift measurement.",
         },
         "quantisation_floor": {
             "fps": fps,
@@ -285,6 +291,7 @@ def run_clock_analysis(
         "stamp_validation": {
             "missing_fields": missing_fields,
             "clock_agreement_ms": clk_agree_ms,
+            "note": "Example timestamps and ladder values; cross-process clock agreement was not measured.",
             "vision_queue_ms": vision_queue_ms,
             "audio_stamp_triple": audio_triple,
         },
