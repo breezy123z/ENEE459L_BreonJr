@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import signal
 import wave
 import subprocess
 import time
@@ -63,7 +62,7 @@ def capture_av(
         "-f", "S16_LE",
         "-r", str(sample_rate),
         "-c", "1",
-        "-d", str(math.ceil(duration_s) + 2),
+        "-d", str(math.ceil(duration_s)),
         str(audio_out),
     ]
     t_audio_start = time.monotonic()
@@ -111,9 +110,7 @@ def capture_av(
     except KeyboardInterrupt:
         pass
     finally:
-        # SIGINT tells arecord to finalize the WAV header; SIGTERM may not.
-        if audio_proc.poll() is None:
-            audio_proc.send_signal(signal.SIGINT)
+        # Let arecord complete its fixed-duration capture and finalize the header.
         try:
             audio_proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
@@ -124,7 +121,7 @@ def capture_av(
             t_audio_end = time.monotonic()
             cap.release()
 
-    if audio_proc.returncode not in (0, 130):
+    if audio_proc.returncode != 0:
         raise RuntimeError(f"Audio recorder failed with exit code {audio_proc.returncode}.")
     try:
         with wave.open(str(audio_out), "rb") as audio_file:
