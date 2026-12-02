@@ -1,0 +1,69 @@
+{
+  "wav_metadata": {
+    "audio_file": "live_capture/recording_take5.wav",
+    "channels": 1,
+    "sample_width_bytes": 2,
+    "nominal_hz": 16000.0,
+    "sample_frames": 480000,
+    "nominal_duration_s": 30.0
+  },
+  "clock_drift": {
+    "elapsed_wall_s": null,
+    "actual_hz": null,
+    "ppm": null,
+    "seconds_per_hour": null,
+    "session_minutes": 110.0,
+    "session_drift_s": null,
+    "session_surplus_samples": null,
+    "budget_s": 0.25,
+    "minutes_to_exhaust_budget": null,
+    "note": "Elapsed time must bound the actual first and last captured samples; process launch/wait time is not precise enough for a clock-drift measurement."
+  },
+  "quantisation_floor": {
+    "fps": 30.0,
+    "frame_ms": 33.333333333333336,
+    "hop_ms": 100.0,
+    "worst_case_ms": 66.66666666666667,
+    "rms_ms": 30.429030972509228,
+    "ratio": 2.1908902300206647,
+    "dominant": "hop",
+    "dominant_share": 0.9
+  },
+  "latency_ladders": {
+    "camera_ladder_ms": {
+      "readout_ms": 16.333,
+      "queue_ms": 100.0,
+      "preprocess_ms": 15.0,
+      "infer_ms": 35.0,
+      "total_ms": 166.333
+    },
+    "camera_rung_shares": {
+      "readout": 0.09819458556029169,
+      "queue": 0.6012036096264722,
+      "preprocess": 0.09018054144397084,
+      "infer": 0.21042126336926528
+    },
+    "audio_ladder_ms": {
+      "event_ms": 350.0,
+      "hop_ms": 100.0,
+      "infer_ms": 62.0,
+      "vote_ms": 200.0,
+      "total_ms": 712.0
+    },
+    "expected_skew_ms": 545.667
+  },
+  "stamp_validation": {
+    "missing_fields": [],
+    "clock_agreement_ms": null,
+    "note": "Example timestamps and ladder values; cross-process clock agreement was not measured.",
+    "vision_queue_ms": 100.0,
+    "audio_stamp_triple": {
+      "capture_s": 0.0,
+      "available_s": 0.1,
+      "decided_s": 0.712,
+      "to_available_ms": 100.0,
+      "to_decided_ms": 612.0,
+      "total_ms": 712.0
+    }
+  }
+}

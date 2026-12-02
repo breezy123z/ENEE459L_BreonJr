@@ -42,3 +42,13 @@ The automatic audio detector produced 15 peaks and the camera detector produced 
 Capture timestamp is estimated from frame availability minus an assumed frame interval; audio start precedes arecord startup. The metadata wall duration includes launch and shutdown overhead, not exact first-to-last-sample capture time. Do not use it to claim sample-clock drift. The clock report now uses null for unmeasured elapsed-time-derived rates and cross-process clock agreement rather than treating nominal duration or identical synthetic timestamps as measurements. Its latency ladders and example stamp triple are provided model assumptions.
 
 The captured audio has not been validated by an independent listener or annotated ground truth. For a reliable physical calibration, listen to the recording and independently mark the five audible impacts and corresponding camera onsets, or repeat with stronger audio and a clearer visual cue; then pair those verified events one-to-one. Leave the 0.1-second window verdict provisional until then.
+
+## Three-knock take 5, December 2
+
+User indicated only three knocks were probably audible. The 30-second recording had three strong detected audio peaks at 0.9, 2.0 and 3.2 seconds (quantized to the 100 ms audio hop) and 25 camera-motion detections. The supplied automatic histogram matcher chose vision events about 0.6 seconds later, but with only three peaks and many motion events that matching is ambiguous.
+
+For a candidate small-offset alignment, align_take5.py instead selects the nearest unused motion timestamp for each audio peak. The pairs are (0.900, 0.963612), (2.000, 2.065294), and (3.200, 3.231376) seconds, audio then vision. Audio-minus-vision differences are -63.612, -65.294, and -31.376 ms. Their mean is -53.427 ms; subtracting that mean leaves a maximum absolute residual of 22.051 ms. The existing function reports a 100 ms half-window covers these candidate residuals with a 4.535x margin.
+
+This is a small-offset assumption, not proof of correct event association: no video frames were retained, hand motion can trigger multiple vision events, startup timing and camera capture are estimated, and the alternative automatic pairing also fits the data. Three samples and 100 ms audio quantization cannot justify a precise physical clock offset. Keep this calibration provisional until the events are independently verified. Reports and inputs excluding audio are in evidence/. Take 5 audio remains on the Jetson at live_capture/recording_take5.wav and locally outside the repository.
+
+Reproduce on the Jetson: `cd ~/ENEE459L/lab12 && python3 align_take5.py`. The original automatic result is retained separately as evidence/calibration_take5.json.

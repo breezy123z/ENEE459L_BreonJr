@@ -1,0 +1,42 @@
+{
+  "method": "Nearest unused visual event to each of the three strongest detected audio peaks, assuming small offset; no retained video for independent identification.",
+  "assumption_and_limit": "These are time-based candidate pairs, not visually confirmed physical impacts. Audio times are quantized to 100 ms. Audio start is process-launch time; camera capture time is estimated.",
+  "pairs": [
+    {
+      "audio_s": 0.9,
+      "vision_s": 0.9636120000000119,
+      "difference_audio_minus_vision_ms": -63.61200000001188
+    },
+    {
+      "audio_s": 2.0,
+      "vision_s": 2.0652939999999944,
+      "difference_audio_minus_vision_ms": -65.29399999999441
+    },
+    {
+      "audio_s": 3.2,
+      "vision_s": 3.2313759999999547,
+      "difference_audio_minus_vision_ms": -31.37599999995455
+    }
+  ],
+  "calibration": {
+    "n": 3,
+    "skew_ms": -53.427333333320284,
+    "skew_ms_uncertainty": 11.036352920151208,
+    "skew_spread_ms": 33.91800000003986,
+    "residual_ms": 22.05133333336573,
+    "residual_rms_ms": 15.60775997881375
+  },
+  "window_check": {
+    "window_ms": 100.0,
+    "residual_ms": 22.05133333336573,
+    "margin": 4.534873174706885,
+    "covers": true,
+    "comfortable": true
+  },
+  "coverage_geometry": {
+    "plateau_ends_ms": 33.3335,
+    "full_ms": 66.6665,
+    "coverage_at_plateau": 0.66667
+  },
+  "sample_count": 3
+}
